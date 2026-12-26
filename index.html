@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#28243a">
+<meta name="description" content="TRINITYスタッフ用デジタルBOXくじ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="BOXくじ">
+<title>TRINITY DIGITAL LOTTERY</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+:root{--bg:#f4f2f8;--panel:#fff;--ink:#292538;--muted:#777386;--line:#e6e2ed;--accent:#6d4ba3;--accent2:#a78bd1;--good:#25845d;--warn:#b56b24;--danger:#b53d50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+header{background:#28243a;color:#fff;padding:18px max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));}
+header h1{font-size:20px;margin:0 0 4px;letter-spacing:.08em}header p{margin:0;color:#d5cde3;font-size:12px}
+main{max-width:980px;margin:auto;padding:16px 14px 40px}
+nav{display:flex;gap:8px;overflow:auto;margin:14px 0}
+button,.tab{border:0;border-radius:12px;padding:12px 15px;font-size:15px;font-weight:650;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.tab{background:#e8e3ef;color:var(--ink);white-space:nowrap}.tab.active{background:var(--accent);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #33234b0a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.boxitem{border:1px solid var(--line);border-radius:14px;padding:13px;background:#fff;text-align:left}
+.boxitem strong{display:block;font-size:15px}.boxitem span{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.boxitem.selected{border:2px solid var(--accent);background:#f8f5fc;padding:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.box-capture{display:block;width:100%;max-height:280px;object-fit:contain;margin:12px auto 14px;border-radius:12px;background:#f6f3fa}.capture-preview{display:block;max-width:100%;max-height:220px;object-fit:contain;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#f6f3fa}.capture-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.capture-tools button{white-space:nowrap}
+.muted{color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#f6f3fa;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{font-size:22px}
+.primary{background:var(--accent);color:#fff}.secondary{background:#eee9f5;color:var(--ink)}.danger{background:#fbecef;color:var(--danger)}.success{background:#e8f5ef;color:var(--good)}
+input,select{width:100%;border:1px solid #d9d3e2;border-radius:10px;padding:11px;font-size:16px;background:#fff;color:var(--ink)}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.prize-row{display:grid;grid-template-columns:1.2fr .55fr 1fr auto;gap:8px;align-items:center;margin:7px 0}
+.result{background:#28243a;color:#fff;border-radius:18px;padding:22px;text-align:center;margin:14px 0}
+.result .award{font-size:32px;font-weight:800;margin:12px 0;color:#f1d9ff}.result .sub{color:#d8cfe5;font-size:13px}
+/* 抽選演出 */
+.reveal-stage{background:radial-gradient(ellipse at 50% 35%,#51406d 0%,#28243a 72%);color:#fff;border-radius:20px;padding:24px 16px 22px;text-align:center;margin:16px 0;overflow:hidden;position:relative;min-height:260px}
+.reveal-title{font-size:13px;letter-spacing:.16em;color:#e3d6f4;margin-bottom:8px}
+.gift-wrap{height:158px;display:flex;align-items:flex-end;justify-content:center;position:relative;margin:0 auto 10px;width:210px}
+.gift-box{width:132px;height:88px;position:relative;background:linear-gradient(135deg,#d94c78,#a92356);border-radius:5px 5px 10px 10px;box-shadow:0 12px 24px #100b1d88;z-index:2}
+.gift-box:before{content:"";position:absolute;left:52px;top:0;width:27px;height:100%;background:linear-gradient(90deg,#ffe7a4,#fff1c8,#e7b95f)}
+.gift-box:after{content:"";position:absolute;left:0;top:30px;width:100%;height:15px;background:linear-gradient(180deg,#ffe7a4,#e7b95f)}
+.gift-lid{position:absolute;z-index:4;left:-8px;top:-18px;width:148px;height:27px;border-radius:6px;background:linear-gradient(180deg,#f27699,#c33262);transform-origin:12% 100%;box-shadow:0 5px 10px #160c2480}
+.gift-lid:before{content:"";position:absolute;left:58px;top:-18px;width:28px;height:23px;border:8px solid #f5d58d;border-radius:50% 50% 8px 50%;transform:rotate(-25deg)}
+.gift-lid:after{content:"";position:absolute;left:76px;top:-18px;width:28px;height:23px;border:8px solid #f5d58d;border-radius:50% 50% 50% 8px;transform:rotate(25deg)}
+.gift-wrap.open .gift-lid{animation:lidOpen .85s cubic-bezier(.2,.8,.2,1) forwards}
+.gift-wrap.open .gift-box{animation:boxPop .65s ease-out}
+@keyframes lidOpen{0%{transform:translate(0,0) rotate(0)}65%{transform:translate(12px,-58px) rotate(24deg)}100%{transform:translate(18px,-48px) rotate(18deg)}}
+@keyframes boxPop{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px)}}
+.sparkle{position:absolute;color:#ffe7a4;font-size:22px;opacity:0;z-index:1}
+.gift-wrap.open .sparkle{animation:sparklePop 1.2s ease-out forwards}
+.sparkle.s1{left:20px;top:28px}.sparkle.s2{right:18px;top:8px;animation-delay:.12s}.sparkle.s3{left:52px;top:0;animation-delay:.2s}.sparkle.s4{right:48px;top:46px;animation-delay:.28s}
+@keyframes sparklePop{0%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1.3) rotate(35deg)}100%{opacity:0;transform:scale(.5) translateY(-28px) rotate(80deg)}}
+.prize-flash{max-width:680px;min-height:190px;margin:18px auto 10px;padding:22px 14px;display:flex;flex-direction:column;justify-content:center;align-items:center;border:2px solid #f0d48d;border-radius:18px;background:linear-gradient(145deg,#fffaf0,#f2e7ff);color:#30243d;box-shadow:0 0 0 5px #f0d48d22,0 12px 32px #09061366;opacity:0;transform:scale(.72)}
+.prize-flash.show{animation:prizeFlash .48s cubic-bezier(.18,.8,.25,1) forwards}
+.flash-count{font-size:14px;font-weight:800;letter-spacing:.12em;color:#65527d;margin-bottom:12px}
+.flash-prize{font-size:clamp(34px,8vw,64px);line-height:1.18;font-weight:950;overflow-wrap:anywhere;text-shadow:0 2px 0 #ffffffaa,0 5px 18px #33234b22}
+@keyframes prizeFlash{0%{opacity:0;transform:scale(.72);filter:brightness(1.8)}55%{opacity:1;transform:scale(1.06);filter:brightness(1.2)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+.reveal-list{max-width:540px;margin:14px auto 0;text-align:left}
+.reveal-item{display:flex;align-items:center;gap:13px;padding:13px 15px;margin:9px 0;border:1px solid #8d78a9;border-radius:13px;background:linear-gradient(110deg,#514269,#3a304e);box-shadow:0 5px 16px #17102055;opacity:0;transform:translateY(-18px) scale(.97)}
+.reveal-item.show{animation:prizeDrop .55s cubic-bezier(.2,.8,.2,1) forwards}
+.reveal-number{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#f0d48d;color:#30243d;font-size:19px;font-weight:900}
+.reveal-prize{font-size:21px;font-weight:800;color:#fff0c8;overflow-wrap:anywhere}
+.reveal-done{color:#e5d9f0;font-size:12px;margin-top:14px;min-height:18px}.reveal-next{margin-top:14px;min-width:190px;background:#f0d48d;color:#30243d}.reveal-prize{font-size:21px;font-weight:800;overflow-wrap:anywhere}
+@keyframes prizeDrop{to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.gift-wrap.open .gift-lid,.gift-wrap.open .gift-box,.gift-wrap.open .sparkle,.reveal-item.show{animation-duration:.01ms}}
+.hidden{display:none!important}.admin-lock{max-width:460px;margin:24px auto}.admin-lock input{margin:8px 0 12px}.notice{padding:11px 13px;border-radius:10px;background:#f2eff8;font-size:13px;margin:10px 0}
+.notice.warn{background:#fff4e8;color:#86511e}.notice.good{background:#eaf6ef;color:#226b4b}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:520px){main{padding:12px 10px 30px}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:19px}.prize-row{grid-template-columns:1fr 72px}.prize-row .pcolor{grid-column:1}.prize-row button{grid-column:2;grid-row:2}}
+</style>
+</head>
+<body>
+<header><h1>TRINITY DIGITAL LOTTERY</h1><p>STAFF CONTROL / DIGITAL BOX LOTTERY</p><button id="installAppBtn" class="secondary hidden" type="button" style="margin-top:12px">アプリをインストール</button></header>
+<main>
+<nav>
+<button class="tab active" data-tab="draw">抽選</button>
+<button class="tab" data-tab="manage">管理者：BOX管理</button>
+<button class="tab" data-tab="history">管理者：抽選履歴</button>
+<button class="tab" data-tab="backup">管理者：バックアップ</button>
+</nav>
+
+<section id="adminGate" class="hidden">
+<div class="card admin-lock">
+<h2 id="gateTitle">管理者認証</h2>
+<p class="muted" id="gateText">管理画面を開くには管理者パスワードが必要です。</p>
+<label for="adminPinInput">管理者パスワード</label>
+<input id="adminPinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="パスワードを入力">
+<div class="row"><button class="secondary" id="gateCancel">抽選画面へ戻る</button><button class="primary" id="gateSubmit">認証</button></div>
+<div class="notice warn" id="gateNotice">初回は管理者パスワードを新規設定します。</div>
+</div>
+</section>
+<section id="draw">
+<div class="card">
+<div class="row"><h2>抽選するBOX</h2><span class="muted" id="boxCount">0 BOX</span></div>
+<div class="grid" id="boxPicker"></div>
+</div>
+<div class="card" id="drawPanel">
+<div class="row"><h2 id="selectedTitle">BOXを選択してください</h2><span class="muted" id="boxStatus"></span></div>
+<img id="drawCapture" class="box-capture hidden" alt="選択中のくじ画像">
+<div class="stats">
+<div class="stat"><small>残り本数</small><b id="remaining">—</b></div>
+<div class="stat"><small>抽選済み</small><b id="drawn">—</b></div>
+<div class="stat"><small>初期本数</small><b id="total">—</b></div>
+</div>
+<div id="prizeSummary" class="notice">賞の内訳は表示されません。</div>
+<label for="drawTimes">抽選回数</label>
+<select id="drawTimes"><option value="1">1回</option><option value="3">3回</option><option value="5">5回</option><option value="10">10回</option></select>
+<button class="primary" id="drawBtn" style="width:100%;margin-top:12px" disabled>抽選スタート</button>
+<div id="drawMessage" class="notice">抽選結果は確定後、自動的に保存されます。</div>
+<div id="results"></div>
+</div>
+</section>
+
+<section id="manage" class="hidden">
+<div class="card">
+<h2>BOX一覧・設定</h2>
+<p class="muted">抽選開始後もBOXの編集・削除ができます。抽選済みの履歴は編集・削除後も保持されます。</p>
+<div id="manageList"></div>
+<button class="primary" id="newBoxBtn">＋ BOXを新規作成</button>
+</div>
+<div class="card hidden" id="editor">
+<h2 id="editorTitle">BOX設定</h2>
+<div class="formgrid">
+<div><label>BOX名</label><input id="boxName" maxlength="40" placeholder="例：mirage BOX A"></div>
+<div><label>BOX識別コード（任意）</label><input id="boxCode" maxlength="30" placeholder="例：MIRAGE-A"></div>
+</div>
+<div style="margin-top:14px"><label for="boxImageFile">抽選画面に表示する画像（BOXごとに1枚）</label><input id="boxImageFile" type="file" accept="image/*"><div class="muted">選択したBOXの抽選画面に表示されます。画像は自動的に縮小して端末内に保存します。</div><div class="capture-tools"><img id="boxImagePreview" class="capture-preview hidden" alt="画像プレビュー"><button type="button" class="secondary" id="removeBoxImage">画像を削除</button></div></div>
+<h3 style="margin-top:18px">賞の設定</h3>
+<div id="prizeEditor"></div>
+<button class="secondary" id="addPrizeBtn">＋ 賞を追加</button>
+<div class="notice" id="totalPreview">合計本数：0本</div>
+<div class="row">
+<button class="secondary" id="cancelEdit">キャンセル</button>
+<button class="primary" id="saveBox">設定を保存して抽選データを生成</button>
+</div>
+</div>
+<div class="card">
+<h2>注意事項</h2>
+<div class="notice warn">抽選開始後に編集すると、賞の本数は「残り本数」として再設定され、すでに引かれた結果と履歴は変更されません。BOXを削除しても抽選履歴は残ります。削除したBOXは復元できないため、事前にバックアップしてください。</div>
+</div>
+</section>
+
+<section id="history" class="hidden">
+<div class="card">
+<div class="row"><h2>抽選履歴</h2><button class="secondary" id="exportHistoryCsv">CSV出力</button></div>
+<div id="historyList" class="muted">まだ抽選履歴はありません。</div>
+</div>
+</section>
+
+<section id="backup" class="hidden">
+<div class="card">
+<h2>データのバックアップ</h2>
+<p class="muted">BOX設定・抽選順・残数・抽選履歴をJSON形式で保存します。イベント中も定期的にバックアップしてください。</p>
+<button class="primary" id="exportJson" style="width:100%">JSONバックアップをダウンロード</button>
+<label for="importFile">バックアップから復元</label>
+<input type="file" id="importFile" accept="application/json,.json">
+<div class="notice warn">復元すると現在のデータはバックアップ内容で置き換わります。必ず先に現在のデータを保存してください。</div>
+</div>
+<div class="card">
+<h2>運用チェック</h2>
+<ul class="muted">
+<li>iPadのSafariで一度アプリを開き、ホーム画面に追加する。</li>
+<li>抽選前にJSONバックアップを保存する。</li>
+<li>Safariの履歴・Webサイトデータを消去しない。</li>
+<li>イベント中は同じiPad・同じホーム画面アプリで運用する。</li>
+<li>抽選終了後、履歴CSVとJSONを保存する。</li>
+</ul>
+</div>
+</section>
+<footer>Digital BOX Lottery Prototype · Local device storage</footer>
+</main>
+<script>
+const DB_NAME='digital-box-lottery-db', DB_VERSION=1, STORE='state';
+let db, state={boxes:[],history:[]}, selectedId=null, editingId=null, editingImageData=null, results=[], isRevealing=false, awaitingNext=false;
+const $=id=>document.getElementById(id);
+function uid(){return 'box_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function readState(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get('main');r.onsuccess=()=>resolve(r.result||{boxes:[],history:[]});r.onerror=()=>reject(r.error)})}
+function writeState(next){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(next,'main');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function total(box){return box.prizes.reduce((n,p)=>n+p.count,0)}
+function left(box){return box.pool.length-box.cursor}
+function activeBox(){return state.boxes.find(b=>b.id===selectedId)}
+function notify(msg,kind=''){ $('drawMessage').className='notice '+kind; $('drawMessage').textContent=msg }
+let adminUnlocked=false, pendingAdminTab='manage', pinSetup=false;
+function showTab(tab){
+ if(['manage','history','backup'].includes(tab)&&!adminUnlocked){pendingAdminTab=tab;openAdminGate();return}
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ ['draw','manage','history','backup','adminGate'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));
+ if(tab==='manage')renderManage();if(tab==='history')renderHistory();
+ if(tab==='draw'){adminUnlocked=false; $('adminPinInput').value='';}
+}
+function openAdminGate(){
+ pendingAdminTab=pendingAdminTab||'manage';
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',false));
+ ['draw','manage','history','backup'].forEach(x=>$(x).classList.add('hidden'));
+ $('adminGate').classList.remove('hidden');
+ const hasPin=!!state.adminPinHash;
+ pinSetup=!hasPin;
+ $('gateTitle').textContent=pinSetup?'管理者パスワードの初期設定':'管理者認証';
+ $('gateText').textContent=pinSetup?'管理画面を保護するパスワードを設定してください。':'管理画面を開くには管理者パスワードが必要です。';
+ $('gateSubmit').textContent=pinSetup?'パスワードを設定':'認証';
+ $('gateNotice').textContent=pinSetup?'初回のみ設定します。忘れないように安全に保管してください。':'賞の内訳・抽選履歴などの管理情報にアクセスします。';
+ $('adminPinInput').value='';
+}
+function renderAll(){renderPicker();renderSelected();renderManage();renderHistory();$('boxCount').textContent=state.boxes.length+' BOX'}
+function renderPicker(){const host=$('boxPicker');host.innerHTML='';state.boxes.forEach(b=>{const btn=document.createElement('button');btn.className='boxitem'+(b.id===selectedId?' selected':'');btn.disabled=isRevealing||awaitingNext;btn.innerHTML=`<strong>${escapeHTML(b.name)}</strong><span>残り ${left(b)} / ${b.total}本</span><span>${b.cursor===0?'未開始':left(b)===0?'完売':'抽選中'}</span>`;btn.onclick=()=>{selectedId=b.id;renderPicker();renderSelected()};host.appendChild(btn)})}
+function renderSelected(){const b=activeBox();if(!b){$('selectedTitle').textContent='BOXを選択してください';$('remaining').textContent=$('drawn').textContent=$('total').textContent='—';$('prizeSummary').textContent='BOXを選択すると賞の残数が表示されます。';$('drawCapture').classList.add('hidden');$('drawCapture').removeAttribute('src');$('drawBtn').disabled=true;return}
+$('selectedTitle').textContent=b.name;if(b.image){$('drawCapture').src=b.image;$('drawCapture').classList.remove('hidden')}else{$('drawCapture').classList.add('hidden');$('drawCapture').removeAttribute('src')}$('boxStatus').textContent=b.cursor===0?'未開始':left(b)===0?'完売':'抽選中';$('remaining').textContent=left(b);$('drawn').textContent=b.cursor;$('total').textContent=b.total;
+const counts={};b.prizes.forEach(p=>counts[p.name]=0);b.pool.slice(b.cursor).forEach(name=>counts[name]=(counts[name]||0)+1);
+$('prizeSummary').textContent='賞の内訳・残数は管理画面でのみ確認できます。';
+$('drawBtn').disabled=isRevealing||left(b)===0;$('drawBtn').textContent=left(b)===0?'完売しました':isRevealing?'結果発表中…':'抽選スタート'}
+function renderManage(){
+ const host=$('manageList');host.innerHTML='';
+ state.boxes.forEach(b=>{
+  const counts={};b.prizes.forEach(p=>counts[p.name]=0);
+  b.pool.slice(b.cursor).forEach(name=>counts[name]=(counts[name]||0)+1);
+  const detail=b.prizes.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${p.count}</td><td>${counts[p.name]||0}</td></tr>`).join('');
+  const div=document.createElement('div');div.className='card';div.style.margin='10px 0';
+  div.innerHTML=`<div class="row"><div><strong>${escapeHTML(b.name)}</strong><div class="muted">${b.total}本 / 抽選済み ${b.cursor}本 / 残り ${left(b)}本</div></div><div><button class="secondary">編集</button> <button class="danger">削除</button></div></div><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:650">賞の設定数・残数を表示（管理者専用）</summary><table><thead><tr><th>賞</th><th>設定数</th><th>残数</th></tr></thead><tbody>${detail}</tbody></table></details>`;
+  const [edit,del]=div.querySelectorAll('button');
+  edit.onclick=()=>openEditor(b.id);
+  del.onclick=async()=>{const msg=`「${b.name}」を削除しますか？\nBOXと残りの抽選券は削除されますが、これまでの抽選履歴は保持されます。この操作は元に戻せません。`;if(confirm(msg)){state.boxes=state.boxes.filter(x=>x.id!==b.id);if(selectedId===b.id)selectedId=state.boxes[0]?.id||null;await persist();renderAll()}};
+  host.appendChild(div);
+ });
+ $('newBoxBtn').disabled=false;
+}
+function openEditor(id=null){
+ editingId=id;const b=id?state.boxes.find(x=>x.id===id):null;editingImageData=b?.image||null;$('boxImageFile').value='';$('boxImagePreview').classList.toggle('hidden',!editingImageData);if(editingImageData)$('boxImagePreview').src=editingImageData;else $('boxImagePreview').removeAttribute('src');$('removeBoxImage').classList.toggle('hidden',!editingImageData);$('editor').classList.remove('hidden');$('editorTitle').textContent=b?'BOX設定の編集':'新しいBOX';$('boxName').value=b?.name||'';$('boxCode').value=b?.code||'';$('prizeEditor').innerHTML='';
+ let prizeRows=b?.prizes||[{name:'A賞',count:3,color:'#FFD700'},{name:'B賞',count:7,color:'#E6E6FA'},{name:'C賞',count:20,color:'#FFFFFF'},{name:'D賞',count:50,color:'#FFFFFF'},{name:'E賞',count:120,color:'#FFFFFF'}];
+ if(b&&b.cursor>0){const remaining={};b.pool.slice(b.cursor).forEach(name=>remaining[name]=(remaining[name]||0)+1);prizeRows=b.prizes.map(p=>({...p,count:remaining[p.name]||0}));}
+ prizeRows.forEach(p=>addPrizeRow(p.name,p.count,p.color||'#FFFFFF'));
+ $('saveBox').textContent=b?'変更を保存':'設定を保存して抽選データを生成';
+ $('totalPreview').textContent=b&&b.cursor>0?`抽選済み ${b.cursor}本 ／ 編集後の残り本数：${editorTotal()}本`:'合計本数：'+editorTotal()+'本';
+ let note=$('editorNotice');if(!note){note=document.createElement('div');note.id='editorNotice';note.className='notice warn';$('prizeEditor').parentNode.insertBefore(note,$('prizeEditor'));}
+ note.textContent=b&&b.cursor>0?`このBOXは抽選開始済みです。賞の本数は残り本数として編集します（現在の残り ${left(b)} 本）。抽選済みの結果・履歴は変更されません。賞名を変更すると、今後の抽選結果には新しい賞名が表示されます。`:'';note.classList.toggle('hidden',!(b&&b.cursor>0));
+ $('editor').scrollIntoView({behavior:'smooth'});
+}
+function addPrizeRow(name='',count=0,color='#FFFFFF'){const div=document.createElement('div');div.className='prize-row';div.innerHTML=`<input class="pname" maxlength="30" placeholder="賞の名前" value="${escapeHTML(name)}"><input class="pcount" type="number" min="0" max="100000" step="1" value="${count}"><input class="pcolor" type="text" maxlength="7" placeholder="#FFFFFF" aria-label="文字色カラーコード" value="${escapeHTML(color)}"><button class="danger" type="button">×</button>`;div.querySelector('button').onclick=()=>{div.remove();updateTotal()};div.querySelectorAll('input').forEach(i=>i.addEventListener('input',updateTotal));$('prizeEditor').appendChild(div);updateTotal()}
+function editorPrizes(){return [...$('prizeEditor').querySelectorAll('.prize-row')].map(r=>({name:r.querySelector('.pname').value.trim(),count:Number(r.querySelector('.pcount').value),color:(r.querySelector('.pcolor').value.trim()||'#FFFFFF')}))}
+function editorTotal(){return editorPrizes().reduce((n,p)=>n+(Number.isFinite(p.count)?p.count:0),0)}
+function updateTotal(){const b=editingId?state.boxes.find(x=>x.id===editingId):null;$('totalPreview').textContent=b&&b.cursor>0?`抽選済み ${b.cursor}本 ／ 編集後の残り本数：${editorTotal()}本`:'合計本数：'+editorTotal()+'本'}
+$('newBoxBtn').onclick=()=>openEditor();$('addPrizeBtn').onclick=()=>addPrizeRow('新しい賞',0);$('cancelEdit').onclick=()=>$('editor').classList.add('hidden');
+function compressImageFile(file){return new Promise((resolve,reject)=>{if(!file.type.startsWith('image/')){reject(new Error('画像ファイルを選択してください'));return}if(file.size>10*1024*1024){reject(new Error('画像は10MB以下のファイルを選択してください'));return}const reader=new FileReader();reader.onerror=()=>reject(new Error('画像を読み込めませんでした'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('画像を開けませんでした'));img.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale)),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);resolve(canvas.toDataURL('image/jpeg',0.86))};img.src=reader.result};reader.readAsDataURL(file)})}
+$('boxImageFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{editingImageData=await compressImageFile(file);$('boxImagePreview').src=editingImageData;$('boxImagePreview').classList.remove('hidden');$('removeBoxImage').classList.remove('hidden')}catch(err){alert(err.message);e.target.value=''}};
+$('removeBoxImage').onclick=()=>{editingImageData=null;$('boxImageFile').value='';$('boxImagePreview').removeAttribute('src');$('boxImagePreview').classList.add('hidden');$('removeBoxImage').classList.add('hidden')};
+$('saveBox').onclick=async()=>{const name=$('boxName').value.trim(),prizes=editorPrizes(),code=$('boxCode').value.trim();if(!name){alert('BOX名を入力してください');return}if(prizes.length===0||prizes.some(p=>!p.name||!Number.isInteger(p.count)||p.count<0)){alert('賞名と0以上の整数本数を入力してください');return}if(prizes.some(p=>!/^#[0-9A-Fa-f]{6}$/.test(p.color))){alert('文字色は #RRGGBB 形式のカラーコードで入力してください（例：#FF0000）');return}
+if(editingId){const b=state.boxes.find(x=>x.id===editingId);if(!b)return;const drawnPrefix=b.pool.slice(0,b.cursor),remainingPool=shuffle(prizes.flatMap(p=>Array(p.count).fill(p.name)));if(remainingPool.length===0&&b.cursor===0){alert('合計本数は1本以上にしてください');return}if(!confirm(b.cursor>0?`抽選済み ${b.cursor}本の結果を保持したまま、残り ${remainingPool.length}本を新しい設定に変更します。よろしいですか？`:'設定を保存します。よろしいですか？'))return;b.name=name;b.code=code;b.image=editingImageData;b.prizes=prizes;b.pool=drawnPrefix.concat(remainingPool);b.cursor=drawnPrefix.length;b.total=b.pool.length;}
+else{if(prizes.reduce((n,p)=>n+p.count,0)<=0){alert('合計本数は1本以上にしてください');return}const b={id:uid(),name,code,image:editingImageData,prizes,total:prizes.reduce((n,p)=>n+p.count,0),pool:shuffle(prizes.flatMap(p=>Array(p.count).fill(p.name))),cursor:0,createdAt:new Date().toISOString()};state.boxes.push(b);selectedId=b.id}
+await persist();$('editor').classList.add('hidden');renderAll();showTab('draw')};
+$('drawBtn').onclick=async()=>{const b=activeBox();if(!b||isRevealing||awaitingNext)return;const n=Number($('drawTimes').value);if(!Number.isInteger(n)||n<1||n>left(b)){notify('残り本数が不足しています。','warn');return}
+isRevealing=true;awaitingNext=false;$('results').innerHTML='';$('drawBtn').disabled=true;renderPicker();
+const start=b.cursor, picked=b.pool.slice(start,start+n);b.cursor+=n;
+const batchId='batch_'+Date.now().toString(36);
+picked.forEach((prize,i)=>state.history.unshift({id:batchId+'_'+i,batchId,boxId:b.id,boxName:b.name,prize,sequence:start+i+1,at:new Date(Date.now()+i).toISOString()}));
+try{await persist();results=picked;renderSelected();$('drawBtn').disabled=true;renderPicker();notify('抽選結果を確定・保存しました。景品を順番に発表します。','good');await showResults(picked,b)}catch(e){b.cursor=start;state.history=state.history.filter(h=>h.batchId!==batchId);isRevealing=false;renderSelected();renderPicker();notify('保存に失敗しました。再度バックアップ・端末状態を確認してください。','warn');console.error(e)}};
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function showResults(picked,b){
+ const host=$('results');host.innerHTML=`<div class="reveal-stage"><div class="reveal-title">SPECIAL PRESENT / OPEN YOUR GIFT</div><div class="gift-wrap" id="giftWrap"><span class="sparkle s1">✦</span><span class="sparkle s2">✧</span><span class="sparkle s3">✦</span><span class="sparkle s4">✧</span><div class="gift-box"><div class="gift-lid"></div></div></div><div class="reveal-title">${escapeHTML(b.name)} · ${picked.length}回抽選</div><div class="prize-flash" id="prizeFlash"><div class="flash-count" id="flashCount"></div><div class="flash-prize" id="flashPrize"></div></div><div class="reveal-list hidden" id="revealList"></div><div class="reveal-done" id="revealDone">プレゼントボックスを開封中…</div><button class="reveal-next hidden" id="revealNext">次へ（結果を閉じる）</button></div>`;
+ await wait(250);$('giftWrap').classList.add('open');await wait(1150);
+ for(let i=0;i<picked.length;i++){
+  const prize=b.prizes.find(p=>p.name===picked[i]);const flash=$('prizeFlash');
+  $('flashCount').textContent=`${i+1} / ${picked.length}　WINNER`;$('flashPrize').textContent=picked[i];$('flashPrize').style.color=/^#[0-9A-Fa-f]{6}$/.test(prize?.color||'')?prize.color:'#FFFFFF';
+  flash.classList.remove('show');void flash.offsetWidth;flash.classList.add('show');$('revealDone').textContent=`${i+1} / ${picked.length}　景品発表`;
+  await wait(2000);
+ }
+ $('prizeFlash').classList.add('hidden');
+ const list=$('revealList');list.innerHTML='';picked.forEach((name,i)=>{const item=document.createElement('div');item.className='reveal-item show';const prize=b.prizes.find(p=>p.name===name);item.innerHTML=`<span class="reveal-number">${i+1}</span><span class="reveal-prize">${escapeHTML(name)}</span>`;item.querySelector('.reveal-prize').style.color=/^#[0-9A-Fa-f]{6}$/.test(prize?.color||'')?prize.color:'#FFFFFF';list.appendChild(item)});list.classList.remove('hidden');
+ $('revealDone').textContent='すべての景品が発表されました！';isRevealing=false;awaitingNext=true;renderSelected();renderPicker();$('drawBtn').disabled=true;$('drawBtn').textContent='「次へ」を押してください';$('revealNext').classList.remove('hidden');$('revealNext').onclick=()=>{awaitingNext=false;$('results').innerHTML='';renderSelected();renderPicker();notify('次の抽選ができます。','good')};notify(picked.length+'回分の結果発表が完了しました。結果を確認したら「次へ」を押してください。','good')}
+function renderHistory(){const host=$('historyList');if(!state.history.length){host.textContent='まだ抽選履歴はありません。';return}host.innerHTML='<table><thead><tr><th>日時</th><th>BOX</th><th>回数</th><th>賞</th></tr></thead><tbody>'+state.history.slice(0,300).map(h=>`<tr><td>${new Date(h.at).toLocaleString('ja-JP')}</td><td>${escapeHTML(h.boxName)}</td><td>${h.sequence}</td><td><strong>${escapeHTML(h.prize)}</strong></td></tr>`).join('')+'</tbody></table>'}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('exportJson').onclick=()=>download('digital-box-lottery-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),state},null,2),'application/json');
+$('exportHistoryCsv').onclick=()=>{const rows=[['日時','BOX ID','BOX名','通し番号','賞','抽選バッチID'],...state.history.map(h=>[h.at,h.boxId,h.boxName,h.sequence,h.prize,h.batchId])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('lottery-history.csv',csv,'text/csv;charset=utf-8')};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.version!==1||!data.state||!Array.isArray(data.state.boxes)||!Array.isArray(data.state.history))throw Error('形式が違います');if(!confirm('現在のデータを置き換えて復元します。よろしいですか？'))return;state=data.state;selectedId=state.boxes[0]?.id||null;await persist();renderAll();alert('復元しました')}catch(err){alert('復元できませんでした：'+err.message)}e.target.value=''};
+async function persist(){await writeState(state)}
+async function hashPin(pin){
+ const bytes=new TextEncoder().encode(pin);
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+$('gateCancel').onclick=()=>{ $('adminGate').classList.add('hidden'); showTab('draw'); };
+$('gateSubmit').onclick=async()=>{
+ const pin=$('adminPinInput').value;
+ if(pin.length<4){$('gateNotice').textContent='4文字以上のパスワードを設定・入力してください。';return}
+ const hash=await hashPin(pin);
+ if(pinSetup){state.adminPinHash=hash;await persist();adminUnlocked=true;showTab(pendingAdminTab);return}
+ if(hash!==state.adminPinHash){$('gateNotice').textContent='パスワードが違います。';$('adminPinInput').value='';return}
+ adminUnlocked=true;showTab(pendingAdminTab);
+};
+$('adminPinInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('gateSubmit').click()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+// Android Chrome のPWAインストール案内
+let deferredInstallPrompt=null;
+const installButton=$('installAppBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installButton.classList.remove('hidden')});
+installButton.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.classList.add('hidden')});
+window.addEventListener('appinstalled',()=>{installButton.classList.add('hidden');notify('アプリをホーム画面に追加しました。','good')});
+(async()=>{try{if(!('indexedDB'in window))throw Error('IndexedDB非対応');db=await openDB();state=await readState();selectedId=state.boxes[0]?.id||null;renderAll();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(console.warn)}catch(e){alert('初期化に失敗しました。Safariの設定やプライベートブラウズを確認してください。');console.error(e)}})();
+</script>
+</body>
+</html>
